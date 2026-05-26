@@ -1,6 +1,6 @@
 use crate::{
-    error::MarketplaceError, Listing, MarketPlace, MplCore, LISTING, MARKETPLACE, MINT_DECIMALS,
-    REWARDS_MINT, TREASURY,
+    error::MarketplaceError, Listing, MarketPlace, MplAsset, MplCollection, MplCore, LISTING,
+    MARKETPLACE, MINT_DECIMALS, REWARDS_MINT, TREASURY,
 };
 use anchor_lang::prelude::*;
 use anchor_spl::{
@@ -27,19 +27,16 @@ pub struct BuyWithToken<'info> {
     )]
     pub marketplace: Box<Account<'info, MarketPlace>>,
 
-    /// CHECK: treasury PDA authority
     #[account(
         seeds = [TREASURY, marketplace.key().as_ref()],
         bump = marketplace.treasury_bump,
     )]
-    pub treasury: UncheckedAccount<'info>,
+    pub treasury: SystemAccount<'info>,
 
-    /// CHECK: validated by mpl-core CPI
     #[account(mut)]
-    pub asset: UncheckedAccount<'info>,
+    pub asset: Box<Account<'info, MplAsset>>,
 
-    /// CHECK: validated by mpl-core CPI
-    pub collection: Option<UncheckedAccount<'info>>,
+    pub collection: Option<Box<Account<'info, MplCollection>>>,
 
     #[account(
         mut,
@@ -167,7 +164,7 @@ impl<'info> BuyWithToken<'info> {
             .asset(&self.asset.to_account_info())
             .collection(
                 self.collection
-                    .as_ref()
+                    .as_deref()
                     .map(|collection| collection.as_ref()),
             )
             .payer(&self.taker.to_account_info())

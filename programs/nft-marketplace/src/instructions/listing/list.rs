@@ -1,4 +1,4 @@
-use crate::{error::MarketplaceError, Listing, MplCore, LISTING};
+use crate::{error::MarketplaceError, Listing, MplAsset, MplCollection, MplCore, LISTING};
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::Mint;
 use mpl_core::instructions::TransferV1CpiBuilder;
@@ -8,13 +8,11 @@ pub struct List<'info> {
     #[account(mut)]
     pub maker: Signer<'info>,
 
-    /// CHECK: validated by mpl-core CPI
     #[account(mut)]
-    pub asset: UncheckedAccount<'info>,
+    pub asset: Box<Account<'info, MplAsset>>,
 
-    /// CHECK: validated by mpl-core CPI
     #[account(mut)]
-    pub collection: Option<UncheckedAccount<'info>>,
+    pub collection: Option<Box<Account<'info, MplCollection>>>,
 
     #[account(
         init,
@@ -48,7 +46,7 @@ impl<'info> List<'info> {
             .asset(&self.asset.to_account_info())
             .collection(
                 self.collection
-                    .as_ref()
+                    .as_deref()
                     .map(|collection| collection.as_ref()),
             )
             .payer(&self.maker.to_account_info())

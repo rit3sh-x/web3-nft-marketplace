@@ -34,8 +34,7 @@ pub struct ClaimTokenFee<'info> {
 
     pub payment_mint: InterfaceAccount<'info, Mint>,
 
-    /// CHECK: destination wallet
-    pub recipient: UncheckedAccount<'info>,
+    pub recipient: SystemAccount<'info>,
 
     #[account(
         init_if_needed,

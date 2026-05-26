@@ -3,6 +3,9 @@ use mpl_core::ID as MPL_CORE_ID;
 
 use crate::MAX_NAME_LENGTH;
 
+pub use mpl_core::accounts::BaseAssetV1 as MplAsset;
+pub use mpl_core::accounts::BaseCollectionV1 as MplCollection;
+
 #[account]
 #[derive(InitSpace)]
 pub struct MarketPlace {

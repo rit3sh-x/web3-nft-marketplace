@@ -1,6 +1,6 @@
 use crate::{
-    error::MarketplaceError, Listing, MarketPlace, MplCore, LISTING, MARKETPLACE, MINT_DECIMALS,
-    REWARDS_MINT, TREASURY,
+    error::MarketplaceError, Listing, MarketPlace, MplAsset, MplCollection, MplCore, LISTING,
+    MARKETPLACE, MINT_DECIMALS, REWARDS_MINT, TREASURY,
 };
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{transfer, Transfer};
@@ -28,12 +28,10 @@ pub struct BuyWithSol<'info> {
     )]
     pub marketplace: Box<Account<'info, MarketPlace>>,
 
-    /// CHECK: validated by mpl-core CPI
     #[account(mut)]
-    pub asset: UncheckedAccount<'info>,
+    pub asset: Box<Account<'info, MplAsset>>,
 
-    /// CHECK: validated by mpl-core CPI
-    pub collection: Option<UncheckedAccount<'info>>,
+    pub collection: Option<Box<Account<'info, MplCollection>>>,
 
     #[account(
         mut,
@@ -127,7 +125,7 @@ impl<'info> BuyWithSol<'info> {
             .asset(&self.asset.to_account_info())
             .collection(
                 self.collection
-                    .as_ref()
+                    .as_deref()
                     .map(|collection| collection.as_ref()),
             )
             .payer(&self.taker.to_account_info())

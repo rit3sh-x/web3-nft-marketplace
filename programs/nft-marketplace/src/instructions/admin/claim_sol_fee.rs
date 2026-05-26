@@ -22,9 +22,8 @@ pub struct ClaimSolFee<'info> {
     )]
     pub treasury: SystemAccount<'info>,
 
-    /// CHECK: destination wallet
     #[account(mut)]
-    pub recipient: UncheckedAccount<'info>,
+    pub recipient: SystemAccount<'info>,
 
     pub system_program: Program<'info, System>,
 }

@@ -1,4 +1,4 @@
-use crate::{Listing, MarketPlace, MplCore, LISTING, MARKETPLACE};
+use crate::{Listing, MarketPlace, MplAsset, MplCollection, MplCore, LISTING, MARKETPLACE};
 use anchor_lang::prelude::*;
 use mpl_core::instructions::TransferV1CpiBuilder;
 
@@ -13,12 +13,10 @@ pub struct Delist<'info> {
     )]
     pub marketplace: Box<Account<'info, MarketPlace>>,
 
-    /// CHECK: validated by mpl-core CPI
     #[account(mut)]
-    pub asset: UncheckedAccount<'info>,
+    pub asset: Box<Account<'info, MplAsset>>,
 
-    /// CHECK: validated by mpl-core CPI
-    pub collection: Option<UncheckedAccount<'info>>,
+    pub collection: Option<Box<Account<'info, MplCollection>>>,
 
     #[account(
         mut,
@@ -42,10 +40,10 @@ impl<'info> Delist<'info> {
         let signer_seeds: &[&[&[u8]]] = &[&[LISTING, asset_key.as_ref(), &[self.listing.bump]]];
 
         TransferV1CpiBuilder::new(&self.mpl_core_program.to_account_info())
-            .asset(&self.asset)
+            .asset(&self.asset.to_account_info())
             .collection(
                 self.collection
-                    .as_ref()
+                    .as_deref()
                     .map(|collection| collection.as_ref()),
             )
             .payer(&self.maker.to_account_info())
