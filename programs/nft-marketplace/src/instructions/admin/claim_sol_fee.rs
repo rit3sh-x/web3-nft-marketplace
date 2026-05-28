@@ -30,10 +30,15 @@ pub struct ClaimSolFee<'info> {
 
 impl<'info> ClaimSolFee<'info> {
     pub fn claim_fees(&mut self, amount: u64) -> Result<()> {
-        let treasury_balance = self.treasury.lamports();
+        require!(amount > 0, MarketplaceError::InvalidFee);
+        let treasury_info = self.treasury.to_account_info();
+        let treasury_balance = treasury_info.lamports();
+
+        let rent = Rent::get()?;
+        let min_rent = rent.minimum_balance(treasury_info.data_len());
 
         require!(
-            treasury_balance >= amount,
+            treasury_balance.saturating_sub(amount) >= min_rent,
             MarketplaceError::InsufficientTreasuryFunds
         );
 
@@ -49,7 +54,7 @@ impl<'info> ClaimSolFee<'info> {
             CpiContext::new_with_signer(
                 self.system_program.to_account_info(),
                 Transfer {
-                    from: self.treasury.to_account_info(),
+                    from: treasury_info,
                     to: self.recipient.to_account_info(),
                 },
                 signer_seeds,
