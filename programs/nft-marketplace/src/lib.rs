@@ -55,12 +55,12 @@ pub mod nft_marketplace {
     }
 
     pub fn accept_sol_offer(ctx: Context<AcceptSolOffer>) -> Result<()> {
-        ctx.accounts.send_sol(&ctx.bumps)?;
+        ctx.accounts.send_sol()?;
         ctx.accounts.transfer_nft()
     }
 
     pub fn cancel_sol_offer(ctx: Context<CancelSolOffer>) -> Result<()> {
-        ctx.accounts.refund_sol(&ctx.bumps)
+        ctx.accounts.refund_sol()
     }
 
     pub fn make_token_offer(ctx: Context<MakeTokenOffer>, amount: u64) -> Result<()> {

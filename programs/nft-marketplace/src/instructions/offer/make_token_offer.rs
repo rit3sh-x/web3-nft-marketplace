@@ -57,6 +57,7 @@ impl<'info> MakeTokenOffer<'info> {
             asset: self.asset.key(),
             amount,
             bump: bumps.offer,
+            vault_bump: None,
             payment_mint: Some(self.payment_mint.key()),
         });
 

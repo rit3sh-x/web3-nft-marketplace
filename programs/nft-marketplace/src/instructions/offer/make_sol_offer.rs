@@ -40,6 +40,7 @@ impl<'info> MakeSolOffer<'info> {
             asset: self.asset.key(),
             amount,
             bump: bumps.offer,
+            vault_bump: Some(bumps.offer_vault),
             payment_mint: None,
         });
 

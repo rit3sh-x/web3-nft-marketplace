@@ -25,7 +25,7 @@ pub struct CancelSolOffer<'info> {
     #[account(
         mut,
         seeds = [OFFER_VAULT, asset.key().as_ref(), buyer.key().as_ref()],
-        bump,
+        bump = offer.vault_bump.unwrap(),
     )]
     pub offer_vault: SystemAccount<'info>,
 
@@ -33,10 +33,10 @@ pub struct CancelSolOffer<'info> {
 }
 
 impl<'info> CancelSolOffer<'info> {
-    pub fn refund_sol(&mut self, bumps: &CancelSolOfferBumps) -> Result<()> {
+    pub fn refund_sol(&mut self) -> Result<()> {
         let asset_key = self.asset.key();
         let buyer_key = self.buyer.key();
-        let vault_bump = [bumps.offer_vault];
+        let vault_bump = [self.offer.vault_bump.unwrap()];
 
         let vault_signer_seeds: &[&[&[u8]]] = &[&[
             OFFER_VAULT,

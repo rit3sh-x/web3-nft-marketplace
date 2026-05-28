@@ -49,7 +49,7 @@ pub struct AcceptSolOffer<'info> {
     #[account(
         mut,
         seeds = [OFFER_VAULT, asset.key().as_ref(), buyer.key().as_ref()],
-        bump,
+        bump = offer.vault_bump.unwrap(),
     )]
     pub offer_vault: SystemAccount<'info>,
 
@@ -66,7 +66,7 @@ pub struct AcceptSolOffer<'info> {
 }
 
 impl<'info> AcceptSolOffer<'info> {
-    pub fn send_sol(&mut self, bumps: &AcceptSolOfferBumps) -> Result<()> {
+    pub fn send_sol(&mut self) -> Result<()> {
         let amount = self.offer.amount;
 
         require!(amount > 0, MarketplaceError::InvalidPrice);
@@ -85,7 +85,7 @@ impl<'info> AcceptSolOffer<'info> {
 
         let asset_key = self.asset.key();
         let buyer_key = self.buyer.key();
-        let vault_bump = [bumps.offer_vault];
+        let vault_bump = [self.offer.vault_bump.unwrap()];
 
         let vault_signer_seeds: &[&[&[u8]]] = &[&[
             OFFER_VAULT,
